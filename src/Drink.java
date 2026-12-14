@@ -9,10 +9,6 @@ public class Drink extends MenuItem {
         this.alcoholic = alcoholic;
     }
 
-    public int getSizeMl() {
-        return sizeMl;
-    }
-
     public boolean isAlcoholic() {
         return alcoholic;
     }

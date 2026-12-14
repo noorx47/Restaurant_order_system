@@ -21,8 +21,12 @@ public class Main {
             System.out.println("4. Show all orders");
             System.out.println("5. Print bill");
             System.out.println("6. Update order status");
-            System.out.println("7. Add new item to menu");
-            System.out.println("8. Sales report");
+            System.out.println("7. Cancel order");
+            System.out.println("8. Add new item to menu");
+            System.out.println("9. Change item price");
+            System.out.println("10. Remove item from menu");
+            System.out.println("11. Show staff");
+            System.out.println("12. Sales report");
             System.out.println("0. Exit");
             choice = readNumber("Enter your choice: ");
 
@@ -46,14 +50,25 @@ public class Main {
                     updateStatus();
                     break;
                 case 7:
-                    addMenuItem();
+                    cancelOrder();
                     break;
                 case 8:
+                    addMenuItem();
+                    break;
+                case 9:
+                    changePrice();
+                    break;
+                case 10:
+                    removeMenuItem();
+                    break;
+                case 11:
+                    showStaff();
+                    break;
+                case 12:
                     salesReport();
                     break;
                 case 0:
-                    restaurant.saveData();
-                    System.out.println("Data saved. Goodbye!");
+                    System.out.println("Goodbye!");
                     break;
                 default:
                     System.out.println("Wrong choice, please try again");
@@ -82,8 +97,21 @@ public class Main {
             System.out.println("Table number must be more than 0");
             return;
         }
-        Order order = restaurant.createOrder(table);
-        System.out.println("New order created with id " + order.getOrderId());
+        System.out.println("Waiters:");
+        for (Employee employee : restaurant.getStaff()) {
+            if (employee instanceof Waiter) {
+                employee.display();
+            }
+        }
+        int waiterId = readNumber("Enter waiter id: ");
+        Employee waiter = restaurant.findEmployee(waiterId);
+        if (waiter == null || !(waiter instanceof Waiter)) {
+            System.out.println("That is not a waiter");
+            return;
+        }
+
+        Order order = restaurant.createOrder(table, waiter.getName());
+        System.out.println("New order created with id " + order.getOrderId() + ", waiter: " + waiter.getName());
     }
 
     static void addItemToOrder() {
@@ -108,7 +136,18 @@ public class Main {
             return;
         }
 
-        if (order.addItem(item, quantity)) {
+        if (item instanceof Drink) {
+            Drink drink = (Drink) item;
+            if (drink.isAlcoholic()) {
+                int age = readNumber("This drink has alcohol. Customer's age: ");
+                if (age < 18) {
+                    System.out.println("Sorry, alcohol can only be served to people 18 or older");
+                    return;
+                }
+            }
+        }
+
+        if (order.addItem(item, quantity, item.getPrice())) {
             restaurant.saveData();
             System.out.println("Added " + quantity + " x " + item.getName());
         }
@@ -144,6 +183,54 @@ public class Main {
         order.nextStatus();
         restaurant.saveData();
         System.out.println("Order " + orderId + " status: " + order.getStatus());
+    }
+
+    static void cancelOrder() {
+        int orderId = readNumber("Enter order id: ");
+        Order order = restaurant.findOrder(orderId);
+        if (order == null) {
+            System.out.println("Order not found");
+            return;
+        }
+        if (order.cancel()) {
+            restaurant.saveData();
+            System.out.println("Order " + orderId + " is cancelled");
+        }
+    }
+
+    static void changePrice() {
+        showMenu();
+        int itemId = readNumber("Enter item id: ");
+        MenuItem item = restaurant.findMenuItem(itemId);
+        if (item == null) {
+            System.out.println("Item not found");
+            return;
+        }
+        double newPrice = readPrice("New price for " + item.getName() + ": ");
+        if (newPrice <= 0) {
+            System.out.println("Price must be more than 0");
+            return;
+        }
+        item.setPrice(newPrice);
+        restaurant.saveData();
+        System.out.printf("%s now costs %.2f EUR%n", item.getName(), item.getPrice());
+    }
+
+    static void removeMenuItem() {
+        showMenu();
+        int itemId = readNumber("Enter item id to remove: ");
+        if (restaurant.removeMenuItem(itemId)) {
+            System.out.println("Item removed");
+        }
+    }
+
+    static void showStaff() {
+        System.out.println();
+        System.out.println("ID   ROLE     NAME         DUTIES");
+        System.out.println("-----------------------------------------------------------");
+        for (Employee employee : restaurant.getStaff()) {
+            employee.display();
+        }
     }
 
     static void addMenuItem() {
@@ -193,17 +280,30 @@ public class Main {
 
     static void salesReport() {
         int paid = 0;
+        int cancelled = 0;
         for (Order order : restaurant.getOrders()) {
             if (order.getStatus().equals("PAID")) {
                 paid++;
+            } else if (order.getStatus().equals("CANCELLED")) {
+                cancelled++;
             }
         }
+        int open = restaurant.getOrders().size() - paid - cancelled;
+
         System.out.println();
         System.out.println("---------- SALES REPORT ----------");
         System.out.println("Total orders: " + restaurant.getOrders().size());
         System.out.println("Paid orders: " + paid);
-        System.out.println("Not paid yet: " + (restaurant.getOrders().size() - paid));
+        System.out.println("Open orders: " + open);
+        System.out.println("Cancelled orders: " + cancelled);
         System.out.printf("Total sales: %.2f EUR%n", restaurant.getTotalSales());
+        System.out.println();
+        System.out.println("Sales by waiter:");
+        for (Employee employee : restaurant.getStaff()) {
+            if (employee instanceof Waiter) {
+                System.out.printf("  %-10s %.2f EUR%n", employee.getName(), restaurant.getSalesByWaiter(employee.getName()));
+            }
+        }
     }
 
     static int readNumber(String message) {

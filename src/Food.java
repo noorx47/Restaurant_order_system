@@ -9,14 +9,6 @@ public class Food extends MenuItem {
         this.spiceLevel = spiceLevel;
     }
 
-    public boolean isVegetarian() {
-        return vegetarian;
-    }
-
-    public int getSpiceLevel() {
-        return spiceLevel;
-    }
-
     @Override
     public String getCategory() {
         return "Food";

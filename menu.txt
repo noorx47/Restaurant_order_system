@@ -1,9 +1,0 @@
-FOOD;1;Butter Chicken;14.5;false;1
-FOOD;2;Paneer Tikka Masala;13.0;true;2
-FOOD;3;Dal Makhani;10.5;true;1
-FOOD;4;Garlic Naan;3.5;true;0
-DRINK;5;Mango Lassi;4.5;300;false
-DRINK;6;Masala Chai;3.0;250;false
-DRINK;7;Kingfisher Beer;5.0;330;true
-DESSERT;8;Gulab Jamun;5.0;false
-DESSERT;9;Pistachio Kulfi;5.5;true

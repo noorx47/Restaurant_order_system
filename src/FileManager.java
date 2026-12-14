@@ -78,18 +78,27 @@ public class FileManager {
                 int orderId = Integer.parseInt(parts[0]);
                 int table = Integer.parseInt(parts[1]);
                 String status = parts[2];
-                Order order = new Order(orderId, table);
 
-                // parts[3] looks like "1:2,5:1" (item id : quantity)
-                if (parts.length > 3) {
+                String waiter = "Unknown";
+                if (parts.length > 4) {
+                    waiter = parts[4];
+                }
+                Order order = new Order(orderId, table, waiter);
+
+                // parts[3] looks like "1:2:14.5,5:1:4.5" (item id : quantity : price)
+                if (parts.length > 3 && !parts[3].isEmpty()) {
                     String[] itemList = parts[3].split(",");
                     for (String itemText : itemList) {
-                        String[] idAndQty = itemText.split(":");
-                        int itemId = Integer.parseInt(idAndQty[0]);
-                        int qty = Integer.parseInt(idAndQty[1]);
+                        String[] values = itemText.split(":");
+                        int itemId = Integer.parseInt(values[0]);
+                        int qty = Integer.parseInt(values[1]);
                         for (MenuItem item : menu) {
                             if (item.getId() == itemId) {
-                                order.addItem(item, qty);
+                                double price = item.getPrice();
+                                if (values.length > 2) {
+                                    price = Double.parseDouble(values[2]);
+                                }
+                                order.addItem(item, qty, price);
                             }
                         }
                     }

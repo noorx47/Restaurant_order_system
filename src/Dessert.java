@@ -7,10 +7,6 @@ public class Dessert extends MenuItem {
         this.hasNuts = hasNuts;
     }
 
-    public boolean hasNuts() {
-        return hasNuts;
-    }
-
     @Override
     public String getCategory() {
         return "Dessert";

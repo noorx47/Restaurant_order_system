@@ -4,12 +4,14 @@ public class Order implements Saveable {
 
     private int orderId;
     private int tableNumber;
+    private String waiterName;
     private String status;
     private ArrayList<OrderItem> items;
 
-    public Order(int orderId, int tableNumber) {
+    public Order(int orderId, int tableNumber, String waiterName) {
         this.orderId = orderId;
         this.tableNumber = tableNumber;
+        this.waiterName = waiterName;
         this.status = "PENDING";
         this.items = new ArrayList<>();
     }
@@ -18,8 +20,8 @@ public class Order implements Saveable {
         return orderId;
     }
 
-    public int getTableNumber() {
-        return tableNumber;
+    public String getWaiterName() {
+        return waiterName;
     }
 
     public String getStatus() {
@@ -34,13 +36,12 @@ public class Order implements Saveable {
         return items;
     }
 
-    public boolean addItem(MenuItem menuItem, int quantity) {
+    public boolean addItem(MenuItem menuItem, int quantity, double price) {
         if (!status.equals("PENDING")) {
             System.out.println("You can only add items when the order is PENDING");
             return false;
         }
 
-        // if the item is already in the order, just add to the quantity
         for (OrderItem orderItem : items) {
             if (orderItem.getItem().getId() == menuItem.getId()) {
                 orderItem.addQuantity(quantity);
@@ -48,7 +49,7 @@ public class Order implements Saveable {
             }
         }
 
-        items.add(new OrderItem(menuItem, quantity));
+        items.add(new OrderItem(menuItem, quantity, price));
         return true;
     }
 
@@ -69,7 +70,9 @@ public class Order implements Saveable {
     }
 
     public void nextStatus() {
-        if (items.size() == 0) {
+        if (status.equals("CANCELLED")) {
+            System.out.println("This order is cancelled");
+        } else if (items.size() == 0) {
             System.out.println("Order is empty, add some items first");
         } else if (status.equals("PENDING")) {
             status = "PREPARING";
@@ -82,9 +85,23 @@ public class Order implements Saveable {
         }
     }
 
+    public boolean cancel() {
+        if (status.equals("PAID")) {
+            System.out.println("A paid order cannot be cancelled");
+            return false;
+        }
+        if (status.equals("CANCELLED")) {
+            System.out.println("This order is already cancelled");
+            return false;
+        }
+        status = "CANCELLED";
+        return true;
+    }
+
     public void printBill() {
         System.out.println("========================================");
         System.out.println("  Order #" + orderId + "   Table " + tableNumber + "   [" + status + "]");
+        System.out.println("  Waiter: " + waiterName);
         System.out.println("----------------------------------------");
         for (OrderItem orderItem : items) {
             System.out.printf("  %2d x %-22s %7.2f EUR%n",
@@ -98,20 +115,22 @@ public class Order implements Saveable {
     }
 
     public void displayShort() {
-        System.out.printf("Order #%d   Table %d   %-10s %d item(s)   %.2f EUR%n",
-                orderId, tableNumber, status, items.size(), getTotal());
+        System.out.printf("Order #%d   Table %-3d %-8s %-10s %d item(s)   %.2f EUR%n",
+                orderId, tableNumber, waiterName, status, items.size(), getTotal());
     }
 
-    // example line: 1001;5;PAID;1:2,5:1
+    // example line: 1001;5;PAID;1:2:14.5,5:1:4.5;Anna
     @Override
     public String toFileString() {
         String line = orderId + ";" + tableNumber + ";" + status + ";";
         for (int i = 0; i < items.size(); i++) {
-            line = line + items.get(i).getItem().getId() + ":" + items.get(i).getQuantity();
+            OrderItem orderItem = items.get(i);
+            line = line + orderItem.getItem().getId() + ":" + orderItem.getQuantity() + ":" + orderItem.getPrice();
             if (i < items.size() - 1) {
                 line = line + ",";
             }
         }
+        line = line + ";" + waiterName;
         return line;
     }
 }
