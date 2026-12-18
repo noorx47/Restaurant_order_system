@@ -150,14 +150,14 @@ public class Restaurant {
 
     private void addStartingMenu() {
         menu.add(new Food(1, "Butter Chicken", 14.50, false, 1));
-        menu.add(new Food(2, "Paneer Tikka Masala", 13.00, true, 2));
-        menu.add(new Food(3, "Dal Makhani", 10.50, true, 1));
-        menu.add(new Food(4, "Garlic Naan", 3.50, true, 0));
-        menu.add(new Drink(5, "Mango Lassi", 4.50, 300, false));
-        menu.add(new Drink(6, "Masala Chai", 3.00, 250, false));
-        menu.add(new Drink(7, "Kingfisher Beer", 5.00, 330, true));
-        menu.add(new Dessert(8, "Gulab Jamun", 5.00, false));
-        menu.add(new Dessert(9, "Pistachio Kulfi", 5.50, true));
+        menu.add(new Food(2, "Pizza", 13.00, true, 2));
+        menu.add(new Food(3, "Red sauce pasta", 10.50, true, 1));
+        menu.add(new Food(4, "Involtini vom Rind", 3.50, true, 0));
+        menu.add(new Drink(5, "Cafe Crema", 4.50, 300, false));
+        menu.add(new Drink(6, "Latte macchiato", 3.00, 250, false));
+        menu.add(new Drink(7, "Beer", 5.00, 330, true));
+        menu.add(new Dessert(8, "Tiramisu", 5.00, false));
+        menu.add(new Dessert(9, "chocolate cake", 5.50, true));
         fileManager.saveMenu(menu);
     }
 }
