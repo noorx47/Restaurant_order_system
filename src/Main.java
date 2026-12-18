@@ -3,7 +3,7 @@ import java.util.Scanner;
 public class Main {
 
     static Scanner input = new Scanner(System.in);
-    static Restaurant restaurant = new Restaurant("Spice Route Berlin");
+    static Restaurant restaurant = new Restaurant("Restaurant Berlin");
 
     public static void main(String[] args) {
         System.out.println("=========================================");
